@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- New icon.
+
 ## 0.1.1
 
 - Removing the last home also removes the empty folder of the PDFs.

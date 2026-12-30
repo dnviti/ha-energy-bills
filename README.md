@@ -1,3 +1,5 @@
+<img src="custom_components/energy_bills/brand/icon.png" alt="" width="96">
+
 # Energy Bills for Home Assistant
 
 Upload your electricity and gas bills as PDF files. A language model reads them, and Home Assistant shows what you spend, what the next bill will be and which offer would cost less.
