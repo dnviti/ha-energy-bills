@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Container
+import contextlib
 from datetime import date
 import logging
 from pathlib import Path
@@ -92,9 +93,12 @@ class BillStorage:
         """Delete everything, PDFs included."""
         await self._bills_store.async_remove()
         await self._offers_store.async_remove()
-        await self._hass.async_add_executor_job(
-            lambda: shutil.rmtree(self._pdf_dir, ignore_errors=True)
-        )
+        await self._hass.async_add_executor_job(self._remove_pdfs)
+
+    def _remove_pdfs(self) -> None:
+        shutil.rmtree(self._pdf_dir, ignore_errors=True)
+        with contextlib.suppress(OSError):  # the folder of another home may be there
+            self._pdf_dir.parent.rmdir()
 
     # --- Bills ------------------------------------------------------------
 

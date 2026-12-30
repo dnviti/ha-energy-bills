@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Removing the last home also removes the empty folder of the PDFs.
+- Pictures in the documentation, and clearer steps to add the cards.
+
 ## 0.1.0
 
 First public version.

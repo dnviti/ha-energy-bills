@@ -455,6 +455,7 @@ async def test_removing_the_entry_deletes_bills_and_pdfs(home, entry, hass_stora
     await home.config_entries.async_remove(ENTRY_ID)
     await home.async_block_till_done()
     assert not folder.exists()
+    assert not folder.parent.exists()
     assert f"{DOMAIN}.{ENTRY_ID}.bills" not in hass_storage
 
 

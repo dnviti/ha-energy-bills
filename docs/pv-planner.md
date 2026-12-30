@@ -4,6 +4,8 @@ The solar planner answers one question: what would change on your bills, and in 
 
 It is a card called **Solar planner** (`custom:energy-bills-pv-planner-card`). It follows the language, number format and currency of Home Assistant (English and Italian; English elsewhere).
 
+![The solar planner card, with invented data](images/solar-planner-card.png)
+
 ## Set it up
 
 Nothing is required. The more you describe, the closer the result.

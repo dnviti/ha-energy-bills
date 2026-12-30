@@ -11,6 +11,8 @@ Upload your electricity and gas bills as PDF files. A language model reads them,
 
 Water, district heating, internet and waste bills are saved too, and added up separately.
 
+![The Energy bills card, with invented data](docs/images/energy-bills-card.png)
+
 > [!NOTE]
 > Most of this code was written with the help of AI. It has automated tests with invented bills, but this version has not been tried yet with real bills and real models. The solar planner has not read real PVGIS data yet either: the service was closed for maintenance when this version was written. Models make mistakes: check the numbers of a bill before you rely on them.
 
@@ -60,7 +62,7 @@ To change the model or a key, choose **Reconfigure** in the menu of the integrat
 
 ### 4. The card
 
-Add the **Energy bills** card to a dashboard. A view of type *Panel* suits the full page best. In the card editor you can choose the home, a small summary instead of the full page, and sensors for the power of this moment.
+Edit a dashboard, press **Add card**, choose **By card** and look for **Energy bills**. A view of type *Panel* suits the full page best. In the card editor you can choose the home, a small summary instead of the full page, and sensors for the power of this moment.
 
 Then open **Bills** in the card and drop your PDFs. A year of bills gives good estimates; two years also allow comparisons.
 
