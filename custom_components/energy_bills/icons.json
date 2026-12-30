@@ -1,0 +1,81 @@
+{
+  "entity": {
+    "button": {
+      "reread_bills": {
+        "default": "mdi:file-refresh-outline"
+      },
+      "update_forecast": {
+        "default": "mdi:calculator-variant-outline"
+      }
+    },
+    "sensor": {
+      "annual_forecast": {
+        "default": "mdi:finance"
+      },
+      "archived_bills": {
+        "default": "mdi:file-document-multiple-outline"
+      },
+      "electricity_12m": {
+        "default": "mdi:meter-electric-outline"
+      },
+      "electricity_cost_12m": {
+        "default": "mdi:lightning-bolt"
+      },
+      "electricity_price": {
+        "default": "mdi:cash"
+      },
+      "gas_12m": {
+        "default": "mdi:meter-gas-outline"
+      },
+      "gas_cost_12m": {
+        "default": "mdi:fire"
+      },
+      "gas_price": {
+        "default": "mdi:cash"
+      },
+      "latest_bill": {
+        "default": "mdi:receipt-text-outline"
+      },
+      "next_bill": {
+        "default": "mdi:chart-timeline-variant"
+      },
+      "next_bill_electricity": {
+        "default": "mdi:transmission-tower"
+      },
+      "next_bill_gas": {
+        "default": "mdi:fire-circle"
+      },
+      "other_bills_12m": {
+        "default": "mdi:water-outline"
+      },
+      "solar_savings_12m": {
+        "default": "mdi:solar-power-variant-outline"
+      },
+      "status": {
+        "default": "mdi:file-search-outline",
+        "state": {
+          "error": "mdi:alert-circle-outline",
+          "reading": "mdi:progress-clock",
+          "waiting_for_key": "mdi:key-alert-outline"
+        }
+      },
+      "total_cost_12m": {
+        "default": "mdi:cash-multiple"
+      }
+    }
+  },
+  "services": {
+    "delete_bill": {
+      "service": "mdi:delete-outline"
+    },
+    "read_bill": {
+      "service": "mdi:file-document-plus-outline"
+    },
+    "reread_bills": {
+      "service": "mdi:file-refresh-outline"
+    },
+    "update_forecast": {
+      "service": "mdi:calculator-variant-outline"
+    }
+  }
+}

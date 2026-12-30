@@ -1,0 +1,29 @@
+{
+  "domain": "energy_bills",
+  "name": "Energy Bills",
+  "after_dependencies": [
+    "ai_task",
+    "energy",
+    "frontend",
+    "lovelace",
+    "schedule"
+  ],
+  "categories": ["energy"],
+  "codeowners": [
+    "@dnviti"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "recorder",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/dnviti/ha-energy-bills",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/dnviti/ha-energy-bills/issues",
+  "requirements": [
+    "pypdf>=5.0.0"
+  ],
+  "version": "0.1.0"
+}

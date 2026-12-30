@@ -1,0 +1,820 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Energy bills",
+        "description": "Upload PDF bills and a language model reads costs, use and dates. The PDFs stay in Home Assistant: only their text goes to the reader you choose here. If you remove the integration, its bills and PDFs are deleted.",
+        "data": {
+          "name": "Name",
+          "provider": "Who reads the bills",
+          "backup_provider": "Backup"
+        },
+        "data_description": {
+          "name": "The home these bills belong to.",
+          "provider": "A cloud service, a server of your own, or a model Home Assistant already uses.",
+          "backup_provider": "Used once when the first one fails, for example without credit."
+        }
+      },
+      "reconfigure": {
+        "title": "Who reads the bills",
+        "description": "Meters, tariff and heating are under Configure. The keys of the services you do not use stay saved.",
+        "data": {
+          "provider": "Who reads the bills",
+          "backup_provider": "Backup"
+        },
+        "data_description": {
+          "provider": "A cloud service, a server of your own, or a model Home Assistant already uses.",
+          "backup_provider": "Used once when the first one fails, for example without credit."
+        }
+      },
+      "mistral": {
+        "title": "Mistral",
+        "description": "The text of every PDF you upload is sent to {provider}, and nowhere else. Create a key [here]({api_key_url}). It needs an active subscription.",
+        "data": {
+          "api_key": "API key",
+          "model": "Model",
+          "base_url": "Service address"
+        },
+        "data_description": {
+          "api_key": "Leave empty to keep the saved key, or to add it later.",
+          "model": "Pick one or type the name of another model."
+        }
+      },
+      "google": {
+        "title": "Google Gemini",
+        "description": "The text of every PDF you upload is sent to {provider}, and nowhere else. Create a key [here]({api_key_url}). With a free key Google may use the text to improve its products.",
+        "data": {
+          "api_key": "API key",
+          "model": "Model",
+          "base_url": "Service address"
+        },
+        "data_description": {
+          "api_key": "Leave empty to keep the saved key, or to add it later.",
+          "model": "Pick one or type the name of another model."
+        }
+      },
+      "openai_compatible": {
+        "title": "OpenAI-compatible server",
+        "description": "Any server with the OpenAI chat API, for example Ollama, LM Studio or llama.cpp at home. The text of the PDFs goes only to this address.",
+        "data": {
+          "api_key": "API key",
+          "model": "Model",
+          "base_url": "Service address"
+        },
+        "data_description": {
+          "base_url": "Up to /v1, for example {example_url}",
+          "model": "The name the server gives to the model. It must accept long texts: at least 32,000 tokens.",
+          "api_key": "Only if the server asks for one. Empty keeps the saved key."
+        }
+      },
+      "ai_task": {
+        "title": "AI Task",
+        "description": "Use a model that Home Assistant already knows. The text of the PDFs goes wherever that entity sends it.",
+        "data": {
+          "ai_task_entity": "AI Task entity"
+        }
+      },
+      "meters": {
+        "title": "Meters",
+        "description": "They make the estimate of the next bill follow what you use now. Leave a field empty to follow the Energy dashboard. Without meters the estimates come only from the bills.",
+        "data": {
+          "grid_import_entities": "Energy taken from the grid",
+          "grid_export_entities": "Energy sold to the grid",
+          "solar_production_entities": "Solar production",
+          "gas_meter_entities": "Gas meter",
+          "gas_unit": "Unit for gas"
+        },
+        "data_description": {
+          "grid_import_entities": "One or more counters. With one meter per tariff band, choose them all.",
+          "gas_unit": "Choose the one your bills are based on. Bills in another unit are converted."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New API key needed",
+        "description": "{provider} rejected the saved key. Create a new one [here]({api_key_url}). Bills, offers and settings stay in place.",
+        "data": {
+          "api_key": "New API key"
+        }
+      }
+    },
+    "error": {
+      "same_provider": "Choose a backup different from the first one, or none.",
+      "missing_api_key": "Enter the API key.",
+      "missing_ai_task_entity": "This entity does not exist any more.",
+      "invalid_auth": "The key was rejected. Check that you copied it in full.",
+      "no_subscription": "This service needs an active subscription.",
+      "no_credit": "The credit is used up. Top it up and try again.",
+      "rate_limited": "Too many requests or quota used up. Try again later.",
+      "unavailable": "The service is overloaded. Try again in a few minutes.",
+      "cannot_connect": "The service does not answer at this address.",
+      "wrong_provider_url": "This address belongs to another service.",
+      "invalid_url": "Enter a full address that starts with https:// or http://.",
+      "http_not_private": "http is allowed only for addresses in your home network. Use https."
+    },
+    "abort": {
+      "reauth_successful": "Key saved.",
+      "reconfigure_successful": "Settings saved."
+    }
+  },
+  "config_subentries": {
+    "time_band": {
+      "entry_type": "Time-of-use band",
+      "initiate_flow": {
+        "user": "Add band",
+        "reconfigure": "Change band"
+      },
+      "step": {
+        "user": {
+          "title": "Add band",
+          "description": "Hours with their own price, for example Peak and Night. Use the names printed on your bills. Without hours, the band covers all the remaining time. A period without days is valid every day.",
+          "data": {
+            "name": "Name",
+            "periods": "When",
+            "price": "Your price in this band",
+            "market_price_entity": "Market price in this band"
+          },
+          "data_description": {
+            "price": "Taxes included. Needed only if the price changes with the band.",
+            "market_price_entity": "Only if a sensor gives the wholesale price of this band."
+          }
+        },
+        "reconfigure": {
+          "title": "Change band",
+          "description": "Hours with their own price, for example Peak and Night. Use the names printed on your bills. Without hours, the band covers all the remaining time. A period without days is valid every day.",
+          "data": {
+            "name": "Name",
+            "periods": "When",
+            "price": "Your price in this band",
+            "market_price_entity": "Market price in this band"
+          },
+          "data_description": {
+            "price": "Taxes included. Needed only if the price changes with the band.",
+            "market_price_entity": "Only if a sensor gives the wholesale price of this band."
+          }
+        }
+      },
+      "error": {
+        "name_in_use": "There is already one with this name.",
+        "period_empty": "A period starts and ends at the same time."
+      },
+      "abort": {
+        "reconfigure_successful": "Saved."
+      }
+    },
+    "yearly_fee": {
+      "entry_type": "Yearly fee",
+      "initiate_flow": {
+        "user": "Add yearly fee",
+        "reconfigure": "Change yearly fee"
+      },
+      "step": {
+        "user": {
+          "title": "Add yearly fee",
+          "description": "A fixed amount collected with the bills that does not depend on energy, for example a broadcasting licence.",
+          "data": {
+            "name": "Name",
+            "amount": "Amount per year",
+            "months": "Months of payment"
+          },
+          "data_description": {
+            "months": "The amount is split evenly over these months. Empty: over the whole year."
+          }
+        },
+        "reconfigure": {
+          "title": "Change yearly fee",
+          "description": "A fixed amount collected with the bills that does not depend on energy, for example a broadcasting licence.",
+          "data": {
+            "name": "Name",
+            "amount": "Amount per year",
+            "months": "Months of payment"
+          },
+          "data_description": {
+            "months": "The amount is split evenly over these months. Empty: over the whole year."
+          }
+        }
+      },
+      "error": {
+        "name_in_use": "There is already one with this name."
+      },
+      "abort": {
+        "reconfigure_successful": "Saved."
+      }
+    },
+    "pv_array": {
+      "entry_type": "Solar panels",
+      "initiate_flow": {
+        "user": "Add solar panels"
+      },
+      "step": {
+        "user": {
+          "title": "Panels you already have",
+          "description": "One item for each group of panels with the same tilt and direction.",
+          "data": {
+            "name": "Name",
+            "kwp": "Peak power",
+            "tilt": "Tilt",
+            "azimuth": "Direction",
+            "loss": "System losses"
+          },
+          "data_description": {
+            "kwp": "Sum of the nominal power of the panels, for example 10 panels of 400 W are 4 kWp.",
+            "tilt": "0 is flat, 90 is a wall.",
+            "azimuth": "Compass bearing the panels face: 0 north, 90 east, 180 south, 270 west.",
+            "loss": "Cables, inverter and dirt. 14 is the usual value."
+          }
+        },
+        "reconfigure": {
+          "title": "Change these panels",
+          "description": "One item for each group of panels with the same tilt and direction.",
+          "data": {
+            "name": "Name",
+            "kwp": "Peak power",
+            "tilt": "Tilt",
+            "azimuth": "Direction",
+            "loss": "System losses"
+          },
+          "data_description": {
+            "kwp": "Sum of the nominal power of the panels, for example 10 panels of 400 W are 4 kWp.",
+            "tilt": "0 is flat, 90 is a wall.",
+            "azimuth": "Compass bearing the panels face: 0 north, 90 east, 180 south, 270 west.",
+            "loss": "Cables, inverter and dirt. 14 is the usual value."
+          }
+        }
+      }
+    },
+    "pv_battery": {
+      "entry_type": "Home battery",
+      "initiate_flow": {
+        "user": "Add a battery"
+      },
+      "step": {
+        "user": {
+          "title": "Battery you already have",
+          "data": {
+            "name": "Name",
+            "capacity": "Usable capacity",
+            "power": "Maximum power",
+            "efficiency": "Round trip efficiency"
+          },
+          "data_description": {
+            "capacity": "Energy you can really take out, without the reserve that is never used.",
+            "power": "The lower of charging and discharging power.",
+            "efficiency": "Energy that comes out for each 100 kWh put in. 90 is common."
+          }
+        },
+        "reconfigure": {
+          "title": "Change this battery",
+          "data": {
+            "name": "Name",
+            "capacity": "Usable capacity",
+            "power": "Maximum power",
+            "efficiency": "Round trip efficiency"
+          },
+          "data_description": {
+            "capacity": "Energy you can really take out, without the reserve that is never used.",
+            "power": "The lower of charging and discharging power.",
+            "efficiency": "Energy that comes out for each 100 kWh put in. 90 is common."
+          }
+        }
+      }
+    },
+    "pv_load": {
+      "entry_type": "Room for a heat pump",
+      "initiate_flow": {
+        "user": "Add a room or zone"
+      },
+      "step": {
+        "user": {
+          "title": "Room or zone",
+          "description": "Optional. The solar planner lets you try heating and cooling these rooms with electricity.",
+          "data": {
+            "name": "Name",
+            "heating_kw": "Heating power",
+            "cooling_kw": "Cooling power",
+            "cost": "Cost of the unit, installed"
+          },
+          "data_description": {
+            "heating_kw": "Heat the room needs on the coldest days. Zero if you would not heat it with a heat pump.",
+            "cooling_kw": "Cooling the room needs on the hottest days. Zero if you would not cool it.",
+            "cost": "Leave it empty if you do not know it: the planner then shows no investment and no payback. Zero means it costs nothing."
+          }
+        },
+        "reconfigure": {
+          "title": "Change this room",
+          "description": "Optional. The solar planner lets you try heating and cooling these rooms with electricity.",
+          "data": {
+            "name": "Name",
+            "heating_kw": "Heating power",
+            "cooling_kw": "Cooling power",
+            "cost": "Cost of the unit, installed"
+          },
+          "data_description": {
+            "heating_kw": "Heat the room needs on the coldest days. Zero if you would not heat it with a heat pump.",
+            "cooling_kw": "Cooling the room needs on the hottest days. Zero if you would not cool it.",
+            "cost": "Leave it empty if you do not know it: the planner then shows no investment and no payback. Zero means it costs nothing."
+          }
+        }
+      },
+      "error": {
+        "pv_load_empty": "Enter a heating or a cooling power."
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "reread_bills": {
+        "name": "Read all bills again"
+      },
+      "update_forecast": {
+        "name": "Update forecast"
+      }
+    },
+    "sensor": {
+      "total_cost_12m": {
+        "name": "Cost, last 12 months"
+      },
+      "electricity_cost_12m": {
+        "name": "Electricity cost, last 12 months"
+      },
+      "gas_cost_12m": {
+        "name": "Gas cost, last 12 months"
+      },
+      "other_bills_12m": {
+        "name": "Other bills, last 12 months"
+      },
+      "latest_bill": {
+        "name": "Latest bill"
+      },
+      "electricity_price": {
+        "name": "Average electricity price"
+      },
+      "gas_price": {
+        "name": "Average gas price"
+      },
+      "electricity_12m": {
+        "name": "Electricity, last 12 months"
+      },
+      "gas_12m": {
+        "name": "Gas, last 12 months"
+      },
+      "next_bill": {
+        "name": "Next bill"
+      },
+      "next_bill_electricity": {
+        "name": "Next bill, electricity"
+      },
+      "next_bill_gas": {
+        "name": "Next bill, gas"
+      },
+      "annual_forecast": {
+        "name": "Cost forecast, next 12 months"
+      },
+      "solar_savings_12m": {
+        "name": "Solar savings, last 12 months"
+      },
+      "archived_bills": {
+        "name": "Archived bills"
+      },
+      "status": {
+        "name": "Bill reader",
+        "state": {
+          "ready": "Ready",
+          "waiting_for_key": "Not set up",
+          "reading": "Reading",
+          "error": "Error"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "ai_ai_task": {
+      "message": "{entity} did not answer: {detail}"
+    },
+    "ai_bad_reply": {
+      "message": "The model gave an answer that cannot be read. Try again, or choose another model."
+    },
+    "ai_both_failed": {
+      "message": "Neither {main} nor the backup {backup} answered. {main}: {main_error} {backup}: {backup_error}"
+    },
+    "ai_invalid_auth": {
+      "message": "{provider} rejected the key (error {status}). Check the key and that your account is active."
+    },
+    "ai_invalid_model": {
+      "message": "{provider} does not know the model {model}. Choose another one with Reconfigure."
+    },
+    "ai_missing_key": {
+      "message": "{provider} is not set up. Complete it in Settings, Devices & services, Energy Bills, Reconfigure."
+    },
+    "ai_network": {
+      "message": "Network error towards {provider}: {detail}"
+    },
+    "ai_no_credit": {
+      "message": "The {provider} credit is used up (error {status}). Top it up and try again."
+    },
+    "ai_no_subscription": {
+      "message": "{provider} needs an active subscription: the key alone is not enough."
+    },
+    "ai_other": {
+      "message": "{provider} answered with error {status}. {detail}"
+    },
+    "ai_plan": {
+      "message": "The model {model} is not part of your {provider} subscription. Choose another model or change plan."
+    },
+    "ai_rate_limited": {
+      "message": "Too many requests to {provider}, or quota used up (error {status}). Try again later."
+    },
+    "ai_refused": {
+      "message": "{provider} refused the content of the request."
+    },
+    "ai_timeout": {
+      "message": "{provider} did not answer within {seconds} seconds. Try again later."
+    },
+    "ai_unavailable": {
+      "message": "{provider} is overloaded (error {status}). Try again in a few minutes."
+    },
+    "bill_currency": {
+      "message": "The bill is in {bill}, but Home Assistant uses {home}."
+    },
+    "bill_not_an_object": {
+      "message": "The bill must be a JSON object."
+    },
+    "bill_not_found": {
+      "message": "This bill does not exist any more."
+    },
+    "bill_without_amounts": {
+      "message": "No amounts and no use were found in the bill."
+    },
+    "bill_without_dates": {
+      "message": "Neither the period nor the issue date was found in the bill."
+    },
+    "bills_needed": {
+      "message": "Add at least one electricity or gas bill first."
+    },
+    "date_not_valid": {
+      "message": "{value} is not a date such as 2030-01-31."
+    },
+    "entry_needed": {
+      "message": "There is more than one home: choose which one."
+    },
+    "entry_not_loaded": {
+      "message": "Energy Bills is not loaded, or this home does not exist."
+    },
+    "file_not_readable": {
+      "message": "Cannot read the file {path}."
+    },
+    "file_too_big": {
+      "message": "The file is bigger than {megabytes} MB."
+    },
+    "gas_market_price_missing": {
+      "message": "The offer follows the market, but the gas market price is not known."
+    },
+    "market_price_missing": {
+      "message": "The offer follows the market, but the electricity market price is not known."
+    },
+    "no_pdf": {
+      "message": "There is no PDF in the request."
+    },
+    "offer_for_a_service_not_used": {
+      "message": "The offer is for a service that is not on your bills."
+    },
+    "offer_not_an_object": {
+      "message": "The offer must be a JSON object."
+    },
+    "offer_not_found": {
+      "message": "This offer does not exist any more."
+    },
+    "offer_text_too_short": {
+      "message": "Paste the text of the offer, with its prices."
+    },
+    "offer_without_electricity_price": {
+      "message": "The price of electricity is missing in the offer."
+    },
+    "offer_without_gas_price": {
+      "message": "The price of gas is missing in the offer."
+    },
+    "offer_without_prices": {
+      "message": "The offer has no prices of electricity or gas."
+    },
+    "offers_needed": {
+      "message": "Add at least one offer that can be compared."
+    },
+    "path_not_allowed": {
+      "message": "Home Assistant may not read {path}. Add its folder to allowlist_external_dirs, or use /media."
+    },
+    "pdf_empty": {
+      "message": "The PDF is empty."
+    },
+    "pdf_invalid": {
+      "message": "The PDF is damaged or protected: {detail}"
+    },
+    "pdf_no_pages": {
+      "message": "The PDF has no pages."
+    },
+    "pdf_no_text": {
+      "message": "The PDF has no text: it may be a scan. Download the original from the supplier's website."
+    },
+    "pdf_not_archived": {
+      "message": "The PDF of this bill is not archived."
+    },
+    "pdf_not_base64": {
+      "message": "The PDF is not valid Base64."
+    },
+    "request_not_json": {
+      "message": "The request is not a valid JSON object."
+    },
+    "unknown_gas_unit": {
+      "message": "The gas unit {unit} is not known."
+    },
+    "interrupted": {
+      "message": "The settings changed while this was running, so it was stopped. Try again."
+    },
+    "pending_not_found": {
+      "message": "This document is no longer waiting. Upload it again."
+    },
+    "not_allowed": {
+      "message": "You do not have permission to do this. Ask an administrator of Home Assistant."
+    },
+    "too_many_files": {
+      "message": "Too many files at once: at most {files}, and {megabytes} MB in total. The files before this one were read."
+    },
+    "bill_already_there": {
+      "message": "This bill seems to be saved already, with the id {id}. To replace it, turn on Replace."
+    },
+    "bill_of_which_meter": {
+      "message": "Bills of several meters cover the same days. Add this bill from the card, where you can choose the meter."
+    },
+    "bill_dates_unlikely": {
+      "message": "The bill covers {start} to {end}: these dates cannot be right. Try reading it again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings of the home",
+        "description": "If you remove the integration, all its bills, offers and PDFs are deleted.",
+        "menu_options": {
+          "meters": "Meters",
+          "tariff": "Tariff and market prices",
+          "heating": "Heating",
+          "appliances": "Appliances",
+          "pv_planner": "Solar planner"
+        }
+      },
+      "meters": {
+        "title": "Meters",
+        "description": "They make the estimate of the next bill follow what you use now. Leave a field empty to follow the Energy dashboard. Without meters the estimates come only from the bills.",
+        "data": {
+          "grid_import_entities": "Energy taken from the grid",
+          "grid_export_entities": "Energy sold to the grid",
+          "solar_production_entities": "Solar production",
+          "gas_meter_entities": "Gas meter",
+          "gas_unit": "Unit for gas"
+        },
+        "data_description": {
+          "grid_import_entities": "One or more counters. With one meter per tariff band, choose them all.",
+          "gas_unit": "Choose the one your bills are based on. Bills in another unit are converted."
+        }
+      },
+      "tariff": {
+        "title": "Tariff and market prices",
+        "description": "Everything here is optional: what you leave empty is taken from the bills. Bands and yearly fees are added on the page of the integration.",
+        "data": {
+          "billing_cycle": "A bill every",
+          "market_price_entity": "Electricity market price",
+          "gas_market_price_entity": "Gas market price",
+          "electricity_vat": "VAT on electricity",
+          "gas_vat": "VAT on gas",
+          "grid_losses": "Grid losses charged on the price",
+          "electricity_network": "Network and levies on electricity, per kWh",
+          "electricity_network_monthly": "Network and levies on electricity, per month",
+          "gas_network": "Network and levies on gas, per unit",
+          "gas_network_monthly": "Network and levies on gas, per month"
+        },
+        "data_description": {
+          "market_price_entity": "Wholesale price, before taxes. The average of the last 30 days is used, because it stands for a whole year. Units such as EUR/MWh or ct/kWh are converted.",
+          "grid_losses": "Only in countries where the supplier adds them to the energy price.",
+          "electricity_network": "Charges that stay the same with every supplier, before VAT. With them the cost of an offer is computed, without them it may be a rough estimate."
+        }
+      },
+      "heating": {
+        "title": "Heating",
+        "description": "The simulator starts from these temperatures. It never changes the heating.",
+        "data": {
+          "climate_entity": "Thermostat",
+          "schedule_entity": "Schedule",
+          "comfort_temperature": "Temperature inside the schedule",
+          "setback_temperature": "Temperature outside the schedule"
+        },
+        "data_description": {
+          "schedule_entity": "A Schedule helper. If its blocks have a \"temperature\" value, that one is used."
+        }
+      },
+      "appliances": {
+        "title": "Appliances",
+        "description": "These are the appliances of the Energy dashboard.",
+        "data": {
+          "shiftable_devices": "Can run when it is convenient"
+        },
+        "data_description": {
+          "shiftable_devices": "For example the car or the washing machine."
+        }
+      },
+      "pv_planner": {
+        "title": "Solar planner",
+        "description": "Starting values of the planner card. Every field may stay empty: prices then come from your bills, the rest from common values.",
+        "sections": {
+          "electricity": {
+            "name": "Electricity",
+            "data": {
+              "electricity_price": "Price you pay",
+              "export_price": "Price you are paid for electricity sold",
+              "annual_consumption": "Yearly consumption",
+              "ev_entity": "Energy used by your electric car charger",
+              "inverter_kw": "Inverter power",
+              "export_limit_kw": "Limit on electricity sent to the grid"
+            },
+            "data_description": {
+              "electricity_price": "All included, taxes too, without fixed fees.",
+              "annual_consumption": "Used only while Home Assistant has less than two weeks of measured consumption.",
+              "ev_entity": "Lets you try charging the car in other hours.",
+              "inverter_kw": "All inverters together. Zero means no limit.",
+              "export_limit_kw": "Some grid operators set one. Zero means no limit."
+            }
+          },
+          "heating": {
+            "name": "Heating fuel",
+            "description": "Gas, oil, pellets or any other fuel that a heat pump could replace.",
+            "data": {
+              "fuel_unit": "Unit",
+              "fuel_yearly": "Units used in a year",
+              "fuel_price": "Price of a unit",
+              "fuel_kwh_per_unit": "Heat from a unit",
+              "fuel_heating_share": "Part used to heat the rooms"
+            },
+            "data_description": {
+              "fuel_unit": "For example m³, litres or kg.",
+              "fuel_kwh_per_unit": "Heat that reaches the house, boiler losses excluded: about 9.5 for a m³ of natural gas, 9 for a litre of oil, 4.3 for a kg of pellets.",
+              "fuel_heating_share": "The rest is hot water and cooking, which the planner leaves as they are."
+            }
+          },
+          "costs": {
+            "name": "Costs and tax credit",
+            "data": {
+              "cost_per_kwp": "Panels, installed",
+              "cost_per_battery_kwh": "Battery, installed",
+              "cost_per_heat_pump_kw": "Heat pump, installed",
+              "fixed_cost": "Fixed cost of inverter and works",
+              "tax_credit_percent": "Tax credit",
+              "tax_credit_years": "Years over which the credit is paid",
+              "discount_rate": "Discount rate",
+              "horizon_years": "Years to look ahead"
+            },
+            "data_description": {
+              "fixed_cost": "Added once when the plan has new panels or a battery.",
+              "discount_rate": "How much less money is worth after each year. Zero counts all years the same."
+            }
+          },
+          "car": {
+            "name": "New electric car",
+            "data": {
+              "ev_kwh_per_100km": "Electricity for 100 km",
+              "car_fuel_per_100km": "Fuel you pay now for 100 km"
+            },
+            "data_description": {
+              "car_fuel_per_100km": "Counted as a saving when you plan an electric car."
+            }
+          },
+          "sun": {
+            "name": "Sunshine",
+            "description": "Production comes from PVGIS, a free service of the European Commission. It receives your location rounded to about 1 km.",
+            "data": {
+              "manual_yields": "Your own monthly yields"
+            },
+            "data_description": {
+              "manual_yields": "Twelve numbers, January to December: kWh produced by 1 kWp facing the equator at 30°, before losses. When filled in, PVGIS is not contacted."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "pv_yields_invalid": "Enter twelve monthly yields between 0 and 400, separated by spaces, or by semicolons if you use decimal commas."
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "none": "None",
+        "mistral": "Mistral (cloud)",
+        "google": "Google Gemini (cloud)",
+        "openai_compatible": "OpenAI-compatible server (own or local)",
+        "ai_task": "AI Task entity of Home Assistant"
+      }
+    },
+    "billing_cycle": {
+      "options": {
+        "auto": "As on the latest bill",
+        "1": "Month",
+        "2": "2 months",
+        "3": "3 months",
+        "4": "4 months",
+        "6": "6 months",
+        "12": "Year"
+      }
+    },
+    "period": {
+      "fields": {
+        "days": {
+          "name": "Days"
+        },
+        "start": {
+          "name": "From"
+        },
+        "end": {
+          "name": "To"
+        }
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    },
+    "month": {
+      "options": {
+        "1": "January",
+        "2": "February",
+        "3": "March",
+        "4": "April",
+        "5": "May",
+        "6": "June",
+        "7": "July",
+        "8": "August",
+        "9": "September",
+        "10": "October",
+        "11": "November",
+        "12": "December"
+      }
+    }
+  },
+  "services": {
+    "read_bill": {
+      "name": "Read bill",
+      "description": "Reads a PDF that is already on the server and saves the bill.",
+      "fields": {
+        "path": {
+          "name": "File",
+          "description": "Full path of the PDF."
+        },
+        "config_entry_id": {
+          "name": "Home",
+          "description": "Needed only with more than one home."
+        },
+        "replace": {
+          "name": "Replace",
+          "description": "Replace the bill if it is already saved. Otherwise the action stops with an error."
+        }
+      }
+    },
+    "reread_bills": {
+      "name": "Read all bills again",
+      "description": "Sends the text of every archived PDF to the model again.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Home",
+          "description": "Needed only with more than one home."
+        }
+      }
+    },
+    "update_forecast": {
+      "name": "Update forecast",
+      "description": "Reads meters and prices now and computes the forecast again.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Home",
+          "description": "Needed only with more than one home."
+        }
+      }
+    },
+    "delete_bill": {
+      "name": "Delete bill",
+      "description": "Deletes a bill and its PDF.",
+      "fields": {
+        "bill_id": {
+          "name": "Bill",
+          "description": "Id of the bill, as given by the Read bill action."
+        },
+        "config_entry_id": {
+          "name": "Home",
+          "description": "Needed only with more than one home."
+        }
+      }
+    }
+  }
+}

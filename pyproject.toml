@@ -1,0 +1,26 @@
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "C4", "D", "E", "F", "I", "N", "PIE", "PL", "RET", "RUF", "SIM", "T20", "UP", "W"]
+ignore = [
+  "D203", "D205", "D213", "D401",
+  "E501",    # the formatter decides
+  "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004",
+  "RUF001", "RUF002", "RUF003",  # − and ’ are wanted in texts
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "PLC0415", "SLF001"]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["custom_components", "homeassistant"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+addopts = "-p ha_compat"
+log_level = "WARNING"

@@ -1,0 +1,820 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bollette",
+        "description": "Carichi le bollette in PDF e un modello linguistico legge costi, consumi e date. I PDF restano in Home Assistant: solo il loro testo va a chi scegli qui. Se rimuovi l'integrazione, le sue bollette e i PDF vengono eliminati.",
+        "data": {
+          "name": "Nome",
+          "provider": "Chi legge le bollette",
+          "backup_provider": "Riserva"
+        },
+        "data_description": {
+          "name": "La casa a cui appartengono queste bollette.",
+          "provider": "Un servizio cloud, un tuo server, o un modello che Home Assistant usa già.",
+          "backup_provider": "Usata una volta sola quando il primo non risponde, per esempio senza credito."
+        }
+      },
+      "reconfigure": {
+        "title": "Chi legge le bollette",
+        "description": "Contatori, tariffa e riscaldamento sono in Configura. Le chiavi dei servizi che non usi restano salvate.",
+        "data": {
+          "provider": "Chi legge le bollette",
+          "backup_provider": "Riserva"
+        },
+        "data_description": {
+          "provider": "Un servizio cloud, un tuo server, o un modello che Home Assistant usa già.",
+          "backup_provider": "Usata una volta sola quando il primo non risponde, per esempio senza credito."
+        }
+      },
+      "mistral": {
+        "title": "Mistral",
+        "description": "Il testo di ogni PDF che carichi viene inviato a {provider}, e a nessun altro. Crea una chiave [qui]({api_key_url}). Serve un abbonamento attivo.",
+        "data": {
+          "api_key": "Chiave API",
+          "model": "Modello",
+          "base_url": "Indirizzo del servizio"
+        },
+        "data_description": {
+          "api_key": "Lascia vuoto per tenere la chiave salvata, o per inserirla in seguito.",
+          "model": "Scegline uno o scrivi il nome di un altro modello."
+        }
+      },
+      "google": {
+        "title": "Google Gemini",
+        "description": "Il testo di ogni PDF che carichi viene inviato a {provider}, e a nessun altro. Crea una chiave [qui]({api_key_url}). Con una chiave gratuita Google può usare il testo per migliorare i suoi prodotti.",
+        "data": {
+          "api_key": "Chiave API",
+          "model": "Modello",
+          "base_url": "Indirizzo del servizio"
+        },
+        "data_description": {
+          "api_key": "Lascia vuoto per tenere la chiave salvata, o per inserirla in seguito.",
+          "model": "Scegline uno o scrivi il nome di un altro modello."
+        }
+      },
+      "openai_compatible": {
+        "title": "Server compatibile con OpenAI",
+        "description": "Qualsiasi server con l'API chat di OpenAI, per esempio Ollama, LM Studio o llama.cpp in casa. Il testo dei PDF va solo a questo indirizzo.",
+        "data": {
+          "api_key": "Chiave API",
+          "model": "Modello",
+          "base_url": "Indirizzo del servizio"
+        },
+        "data_description": {
+          "base_url": "Fino a /v1, per esempio {example_url}",
+          "model": "Il nome che il server dà al modello. Deve accettare testi lunghi: almeno 32.000 token.",
+          "api_key": "Solo se il server la chiede. Vuoto tiene la chiave salvata."
+        }
+      },
+      "ai_task": {
+        "title": "AI Task",
+        "description": "Usa un modello che Home Assistant conosce già. Il testo dei PDF va dove lo manda quell'entità.",
+        "data": {
+          "ai_task_entity": "Entità AI Task"
+        }
+      },
+      "meters": {
+        "title": "Contatori",
+        "description": "Fanno seguire alla stima della prossima bolletta i consumi di adesso. Lascia vuoto un campo per seguire il pannello Energia. Senza contatori le stime nascono solo dalle bollette.",
+        "data": {
+          "grid_import_entities": "Energia presa dalla rete",
+          "grid_export_entities": "Energia ceduta alla rete",
+          "solar_production_entities": "Produzione fotovoltaica",
+          "gas_meter_entities": "Contatore del gas",
+          "gas_unit": "Unità del gas"
+        },
+        "data_description": {
+          "grid_import_entities": "Uno o più contatori. Se ne hai uno per fascia, sceglili tutti.",
+          "gas_unit": "Scegli quella usata dalle tue bollette. Le bollette con un'altra unità vengono convertite."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Serve una nuova chiave API",
+        "description": "{provider} ha rifiutato la chiave salvata. Creane una nuova [qui]({api_key_url}). Bollette, offerte e impostazioni restano al loro posto.",
+        "data": {
+          "api_key": "Nuova chiave API"
+        }
+      }
+    },
+    "error": {
+      "same_provider": "Scegli una riserva diversa dal primo, o nessuna.",
+      "missing_api_key": "Inserisci la chiave API.",
+      "missing_ai_task_entity": "Questa entità non esiste più.",
+      "invalid_auth": "La chiave è stata rifiutata. Controlla di averla copiata tutta.",
+      "no_subscription": "Questo servizio richiede un abbonamento attivo.",
+      "no_credit": "Il credito è finito. Ricaricalo e riprova.",
+      "rate_limited": "Troppe richieste o quota esaurita. Riprova più tardi.",
+      "unavailable": "Il servizio è sovraccarico. Riprova tra qualche minuto.",
+      "cannot_connect": "Il servizio non risponde a questo indirizzo.",
+      "wrong_provider_url": "Questo indirizzo è di un altro servizio.",
+      "invalid_url": "Inserisci un indirizzo completo che inizi con https:// o http://.",
+      "http_not_private": "http è permesso solo per indirizzi della rete di casa. Usa https."
+    },
+    "abort": {
+      "reauth_successful": "Chiave salvata.",
+      "reconfigure_successful": "Impostazioni salvate."
+    }
+  },
+  "config_subentries": {
+    "time_band": {
+      "entry_type": "Fascia oraria",
+      "initiate_flow": {
+        "user": "Aggiungi fascia",
+        "reconfigure": "Modifica fascia"
+      },
+      "step": {
+        "user": {
+          "title": "Aggiungi fascia",
+          "description": "Ore con un prezzo proprio, per esempio F1, F2 e F3. Usa i nomi scritti sulle tue bollette. Senza ore, la fascia copre tutto il tempo rimanente. Un periodo senza giorni vale tutti i giorni.",
+          "data": {
+            "name": "Nome",
+            "periods": "Quando",
+            "price": "Il tuo prezzo in questa fascia",
+            "market_price_entity": "Prezzo di mercato in questa fascia"
+          },
+          "data_description": {
+            "price": "Imposte comprese. Serve solo se il prezzo cambia con la fascia.",
+            "market_price_entity": "Solo se un sensore dà il prezzo all'ingrosso di questa fascia."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica fascia",
+          "description": "Ore con un prezzo proprio, per esempio F1, F2 e F3. Usa i nomi scritti sulle tue bollette. Senza ore, la fascia copre tutto il tempo rimanente. Un periodo senza giorni vale tutti i giorni.",
+          "data": {
+            "name": "Nome",
+            "periods": "Quando",
+            "price": "Il tuo prezzo in questa fascia",
+            "market_price_entity": "Prezzo di mercato in questa fascia"
+          },
+          "data_description": {
+            "price": "Imposte comprese. Serve solo se il prezzo cambia con la fascia.",
+            "market_price_entity": "Solo se un sensore dà il prezzo all'ingrosso di questa fascia."
+          }
+        }
+      },
+      "error": {
+        "name_in_use": "Ce n'è già una con questo nome.",
+        "period_empty": "Un periodo inizia e finisce alla stessa ora."
+      },
+      "abort": {
+        "reconfigure_successful": "Salvato."
+      }
+    },
+    "yearly_fee": {
+      "entry_type": "Quota annuale",
+      "initiate_flow": {
+        "user": "Aggiungi quota annuale",
+        "reconfigure": "Modifica quota annuale"
+      },
+      "step": {
+        "user": {
+          "title": "Aggiungi quota annuale",
+          "description": "Un importo fisso pagato con le bollette che non dipende dall'energia, per esempio il canone TV.",
+          "data": {
+            "name": "Nome",
+            "amount": "Importo annuo",
+            "months": "Mesi di pagamento"
+          },
+          "data_description": {
+            "months": "L'importo è diviso in parti uguali tra questi mesi. Vuoto: su tutto l'anno."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica quota annuale",
+          "description": "Un importo fisso pagato con le bollette che non dipende dall'energia, per esempio il canone TV.",
+          "data": {
+            "name": "Nome",
+            "amount": "Importo annuo",
+            "months": "Mesi di pagamento"
+          },
+          "data_description": {
+            "months": "L'importo è diviso in parti uguali tra questi mesi. Vuoto: su tutto l'anno."
+          }
+        }
+      },
+      "error": {
+        "name_in_use": "Ce n'è già una con questo nome."
+      },
+      "abort": {
+        "reconfigure_successful": "Salvato."
+      }
+    },
+    "pv_array": {
+      "entry_type": "Pannelli solari",
+      "initiate_flow": {
+        "user": "Aggiungi pannelli solari"
+      },
+      "step": {
+        "user": {
+          "title": "Pannelli che hai già",
+          "description": "Una voce per ogni gruppo di pannelli con la stessa inclinazione e direzione.",
+          "data": {
+            "name": "Nome",
+            "kwp": "Potenza di picco",
+            "tilt": "Inclinazione",
+            "azimuth": "Direzione",
+            "loss": "Perdite dell'impianto"
+          },
+          "data_description": {
+            "kwp": "Somma delle potenze nominali dei pannelli: per esempio 10 pannelli da 400 W fanno 4 kWp.",
+            "tilt": "0 è in piano, 90 è una parete.",
+            "azimuth": "Direzione della bussola verso cui guardano: 0 nord, 90 est, 180 sud, 270 ovest.",
+            "loss": "Cavi, inverter e sporco. Il valore comune è 14."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica questi pannelli",
+          "description": "Una voce per ogni gruppo di pannelli con la stessa inclinazione e direzione.",
+          "data": {
+            "name": "Nome",
+            "kwp": "Potenza di picco",
+            "tilt": "Inclinazione",
+            "azimuth": "Direzione",
+            "loss": "Perdite dell'impianto"
+          },
+          "data_description": {
+            "kwp": "Somma delle potenze nominali dei pannelli: per esempio 10 pannelli da 400 W fanno 4 kWp.",
+            "tilt": "0 è in piano, 90 è una parete.",
+            "azimuth": "Direzione della bussola verso cui guardano: 0 nord, 90 est, 180 sud, 270 ovest.",
+            "loss": "Cavi, inverter e sporco. Il valore comune è 14."
+          }
+        }
+      }
+    },
+    "pv_battery": {
+      "entry_type": "Batteria di casa",
+      "initiate_flow": {
+        "user": "Aggiungi una batteria"
+      },
+      "step": {
+        "user": {
+          "title": "Batteria che hai già",
+          "data": {
+            "name": "Nome",
+            "capacity": "Capacità utilizzabile",
+            "power": "Potenza massima",
+            "efficiency": "Rendimento di carica e scarica"
+          },
+          "data_description": {
+            "capacity": "Energia che puoi davvero prelevare, senza la riserva che non si usa mai.",
+            "power": "La più bassa tra potenza di carica e di scarica.",
+            "efficiency": "Energia che esce per ogni 100 kWh immessi. Un valore comune è 90."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica questa batteria",
+          "data": {
+            "name": "Nome",
+            "capacity": "Capacità utilizzabile",
+            "power": "Potenza massima",
+            "efficiency": "Rendimento di carica e scarica"
+          },
+          "data_description": {
+            "capacity": "Energia che puoi davvero prelevare, senza la riserva che non si usa mai.",
+            "power": "La più bassa tra potenza di carica e di scarica.",
+            "efficiency": "Energia che esce per ogni 100 kWh immessi. Un valore comune è 90."
+          }
+        }
+      }
+    },
+    "pv_load": {
+      "entry_type": "Stanza per una pompa di calore",
+      "initiate_flow": {
+        "user": "Aggiungi una stanza o zona"
+      },
+      "step": {
+        "user": {
+          "title": "Stanza o zona",
+          "description": "Facoltativo. Lo studio fotovoltaico ti fa provare a scaldare e rinfrescare queste stanze con la luce.",
+          "data": {
+            "name": "Nome",
+            "heating_kw": "Potenza per scaldare",
+            "cooling_kw": "Potenza per rinfrescare",
+            "cost": "Costo dell'unità installata"
+          },
+          "data_description": {
+            "heating_kw": "Calore che serve alla stanza nei giorni più freddi. Zero se non la scalderesti con una pompa di calore.",
+            "cooling_kw": "Fresco che serve alla stanza nei giorni più caldi. Zero se non la rinfrescheresti.",
+            "cost": "Lascialo vuoto se non lo conosci: lo studio allora non mostra investimento e rientro. Zero significa che non costa nulla."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica questa stanza",
+          "description": "Facoltativo. Lo studio fotovoltaico ti fa provare a scaldare e rinfrescare queste stanze con la luce.",
+          "data": {
+            "name": "Nome",
+            "heating_kw": "Potenza per scaldare",
+            "cooling_kw": "Potenza per rinfrescare",
+            "cost": "Costo dell'unità installata"
+          },
+          "data_description": {
+            "heating_kw": "Calore che serve alla stanza nei giorni più freddi. Zero se non la scalderesti con una pompa di calore.",
+            "cooling_kw": "Fresco che serve alla stanza nei giorni più caldi. Zero se non la rinfrescheresti.",
+            "cost": "Lascialo vuoto se non lo conosci: lo studio allora non mostra investimento e rientro. Zero significa che non costa nulla."
+          }
+        }
+      },
+      "error": {
+        "pv_load_empty": "Scrivi una potenza per scaldare o per rinfrescare."
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "reread_bills": {
+        "name": "Rileggi tutte le bollette"
+      },
+      "update_forecast": {
+        "name": "Aggiorna previsione"
+      }
+    },
+    "sensor": {
+      "total_cost_12m": {
+        "name": "Spesa ultimi 12 mesi"
+      },
+      "electricity_cost_12m": {
+        "name": "Spesa luce ultimi 12 mesi"
+      },
+      "gas_cost_12m": {
+        "name": "Spesa gas ultimi 12 mesi"
+      },
+      "other_bills_12m": {
+        "name": "Altre bollette ultimi 12 mesi"
+      },
+      "latest_bill": {
+        "name": "Ultima bolletta"
+      },
+      "electricity_price": {
+        "name": "Prezzo medio luce"
+      },
+      "gas_price": {
+        "name": "Prezzo medio gas"
+      },
+      "electricity_12m": {
+        "name": "Consumo luce ultimi 12 mesi"
+      },
+      "gas_12m": {
+        "name": "Consumo gas ultimi 12 mesi"
+      },
+      "next_bill": {
+        "name": "Prossima bolletta"
+      },
+      "next_bill_electricity": {
+        "name": "Prossima bolletta luce"
+      },
+      "next_bill_gas": {
+        "name": "Prossima bolletta gas"
+      },
+      "annual_forecast": {
+        "name": "Spesa prevista prossimi 12 mesi"
+      },
+      "solar_savings_12m": {
+        "name": "Risparmio fotovoltaico ultimi 12 mesi"
+      },
+      "archived_bills": {
+        "name": "Bollette archiviate"
+      },
+      "status": {
+        "name": "Lettore bollette",
+        "state": {
+          "ready": "Pronto",
+          "waiting_for_key": "Da configurare",
+          "reading": "Lettura in corso",
+          "error": "Errore"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "ai_ai_task": {
+      "message": "{entity} non ha risposto: {detail}"
+    },
+    "ai_bad_reply": {
+      "message": "Il modello ha dato una risposta illeggibile. Riprova, o scegli un altro modello."
+    },
+    "ai_both_failed": {
+      "message": "Non hanno risposto né {main} né la riserva {backup}. {main}: {main_error} {backup}: {backup_error}"
+    },
+    "ai_invalid_auth": {
+      "message": "{provider} ha rifiutato la chiave (errore {status}). Controlla la chiave e che il tuo account sia attivo."
+    },
+    "ai_invalid_model": {
+      "message": "{provider} non conosce il modello {model}. Scegline un altro con Riconfigura."
+    },
+    "ai_missing_key": {
+      "message": "{provider} non è configurato. Completa i dati in Impostazioni, Dispositivi e servizi, Energy Bills, Riconfigura."
+    },
+    "ai_network": {
+      "message": "Errore di rete verso {provider}: {detail}"
+    },
+    "ai_no_credit": {
+      "message": "Il credito {provider} è finito (errore {status}). Ricaricalo e riprova."
+    },
+    "ai_no_subscription": {
+      "message": "{provider} richiede un abbonamento attivo: la chiave da sola non basta."
+    },
+    "ai_other": {
+      "message": "{provider} ha risposto con l'errore {status}. {detail}"
+    },
+    "ai_plan": {
+      "message": "Il modello {model} non è compreso nel tuo abbonamento {provider}. Scegli un altro modello o cambia abbonamento."
+    },
+    "ai_rate_limited": {
+      "message": "Troppe richieste a {provider}, o quota esaurita (errore {status}). Riprova più tardi."
+    },
+    "ai_refused": {
+      "message": "{provider} ha rifiutato il contenuto della richiesta."
+    },
+    "ai_timeout": {
+      "message": "{provider} non ha risposto entro {seconds} secondi. Riprova più tardi."
+    },
+    "ai_unavailable": {
+      "message": "{provider} è sovraccarico (errore {status}). Riprova tra qualche minuto."
+    },
+    "bill_currency": {
+      "message": "La bolletta è in {bill}, ma Home Assistant usa {home}."
+    },
+    "bill_not_an_object": {
+      "message": "La bolletta deve essere un oggetto JSON."
+    },
+    "bill_not_found": {
+      "message": "Questa bolletta non esiste più."
+    },
+    "bill_without_amounts": {
+      "message": "Nella bolletta non ci sono importi né consumi."
+    },
+    "bill_without_dates": {
+      "message": "Nella bolletta non c'è né il periodo né la data di emissione."
+    },
+    "bills_needed": {
+      "message": "Aggiungi prima almeno una bolletta di luce o gas."
+    },
+    "date_not_valid": {
+      "message": "{value} non è una data come 2030-01-31."
+    },
+    "entry_needed": {
+      "message": "C'è più di una casa: scegli quale."
+    },
+    "entry_not_loaded": {
+      "message": "Energy Bills non è caricato, o questa casa non esiste."
+    },
+    "file_not_readable": {
+      "message": "Non riesco a leggere il file {path}."
+    },
+    "file_too_big": {
+      "message": "Il file supera {megabytes} MB."
+    },
+    "gas_market_price_missing": {
+      "message": "L'offerta segue il mercato, ma il prezzo di mercato del gas non è noto."
+    },
+    "market_price_missing": {
+      "message": "L'offerta segue il mercato, ma il prezzo di mercato della luce non è noto."
+    },
+    "no_pdf": {
+      "message": "Nella richiesta non c'è un PDF."
+    },
+    "offer_for_a_service_not_used": {
+      "message": "L'offerta riguarda un servizio che non è nelle tue bollette."
+    },
+    "offer_not_an_object": {
+      "message": "L'offerta deve essere un oggetto JSON."
+    },
+    "offer_not_found": {
+      "message": "Questa offerta non esiste più."
+    },
+    "offer_text_too_short": {
+      "message": "Incolla il testo dell'offerta, con i prezzi."
+    },
+    "offer_without_electricity_price": {
+      "message": "Nell'offerta manca il prezzo della luce."
+    },
+    "offer_without_gas_price": {
+      "message": "Nell'offerta manca il prezzo del gas."
+    },
+    "offer_without_prices": {
+      "message": "L'offerta non ha prezzi di luce o gas."
+    },
+    "offers_needed": {
+      "message": "Aggiungi almeno un'offerta che si possa confrontare."
+    },
+    "path_not_allowed": {
+      "message": "Home Assistant non può leggere {path}. Aggiungi la cartella ad allowlist_external_dirs, o usa /media."
+    },
+    "pdf_empty": {
+      "message": "Il PDF è vuoto."
+    },
+    "pdf_invalid": {
+      "message": "Il PDF è danneggiato o protetto: {detail}"
+    },
+    "pdf_no_pages": {
+      "message": "Il PDF non ha pagine."
+    },
+    "pdf_no_text": {
+      "message": "Il PDF non contiene testo: forse è una scansione. Scarica l'originale dal sito del fornitore."
+    },
+    "pdf_not_archived": {
+      "message": "Il PDF di questa bolletta non è archiviato."
+    },
+    "pdf_not_base64": {
+      "message": "Il PDF non è in Base64 valido."
+    },
+    "request_not_json": {
+      "message": "La richiesta non è un oggetto JSON valido."
+    },
+    "unknown_gas_unit": {
+      "message": "L'unità del gas {unit} non è nota."
+    },
+    "interrupted": {
+      "message": "Le impostazioni sono cambiate durante l'operazione, che si è fermata. Riprova."
+    },
+    "pending_not_found": {
+      "message": "Questo documento non è più in attesa. Caricalo di nuovo."
+    },
+    "not_allowed": {
+      "message": "Non hai il permesso di farlo. Chiedi a un amministratore di Home Assistant."
+    },
+    "too_many_files": {
+      "message": "Troppi file insieme: al massimo {files}, e {megabytes} MB in totale. I file precedenti sono stati letti."
+    },
+    "bill_already_there": {
+      "message": "Questa bolletta sembra già salvata, con l'id {id}. Per sostituirla attiva Sostituisci."
+    },
+    "bill_of_which_meter": {
+      "message": "Le bollette di più contatori coprono gli stessi giorni. Aggiungi questa bolletta dalla scheda, dove puoi scegliere il contatore."
+    },
+    "bill_dates_unlikely": {
+      "message": "La bolletta va dal {start} al {end}: queste date non possono essere giuste. Prova a rileggerla."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Impostazioni della casa",
+        "description": "Se rimuovi l'integrazione, tutte le sue bollette, le offerte e i PDF vengono eliminati.",
+        "menu_options": {
+          "meters": "Contatori",
+          "tariff": "Tariffa e prezzi di mercato",
+          "heating": "Riscaldamento",
+          "appliances": "Elettrodomestici",
+          "pv_planner": "Studio fotovoltaico"
+        }
+      },
+      "meters": {
+        "title": "Contatori",
+        "description": "Fanno seguire alla stima della prossima bolletta i consumi di adesso. Lascia vuoto un campo per seguire il pannello Energia. Senza contatori le stime nascono solo dalle bollette.",
+        "data": {
+          "grid_import_entities": "Energia presa dalla rete",
+          "grid_export_entities": "Energia ceduta alla rete",
+          "solar_production_entities": "Produzione fotovoltaica",
+          "gas_meter_entities": "Contatore del gas",
+          "gas_unit": "Unità del gas"
+        },
+        "data_description": {
+          "grid_import_entities": "Uno o più contatori. Se ne hai uno per fascia, sceglili tutti.",
+          "gas_unit": "Scegli quella usata dalle tue bollette. Le bollette con un'altra unità vengono convertite."
+        }
+      },
+      "tariff": {
+        "title": "Tariffa e prezzi di mercato",
+        "description": "Qui è tutto facoltativo: quello che lasci vuoto viene letto dalle bollette. Fasce e quote annuali si aggiungono dalla pagina dell'integrazione.",
+        "data": {
+          "billing_cycle": "Una bolletta ogni",
+          "market_price_entity": "Prezzo di mercato della luce",
+          "gas_market_price_entity": "Prezzo di mercato del gas",
+          "electricity_vat": "IVA sulla luce",
+          "gas_vat": "IVA sul gas",
+          "grid_losses": "Perdite di rete applicate al prezzo",
+          "electricity_network": "Trasporto e oneri della luce, per kWh",
+          "electricity_network_monthly": "Trasporto e oneri della luce, al mese",
+          "gas_network": "Trasporto e oneri del gas, per unità",
+          "gas_network_monthly": "Trasporto e oneri del gas, al mese"
+        },
+        "data_description": {
+          "market_price_entity": "Prezzo all'ingrosso, senza imposte. Si usa la media degli ultimi 30 giorni, perché vale per un anno intero. Unità come EUR/MWh o ct/kWh vengono convertite.",
+          "grid_losses": "Solo dove il fornitore le aggiunge al prezzo dell'energia.",
+          "electricity_network": "Costi uguali con ogni fornitore, IVA esclusa. Con questi il costo di un'offerta è calcolato, senza può essere una stima approssimativa."
+        }
+      },
+      "heating": {
+        "title": "Riscaldamento",
+        "description": "Il simulatore parte da queste temperature. Non cambia mai il riscaldamento.",
+        "data": {
+          "climate_entity": "Termostato",
+          "schedule_entity": "Programma orario",
+          "comfort_temperature": "Temperatura dentro il programma",
+          "setback_temperature": "Temperatura fuori dal programma"
+        },
+        "data_description": {
+          "schedule_entity": "Un aiutante Pianificazione. Se i suoi blocchi hanno un valore \"temperature\", viene usato quello."
+        }
+      },
+      "appliances": {
+        "title": "Elettrodomestici",
+        "description": "Sono gli elettrodomestici del pannello Energia.",
+        "data": {
+          "shiftable_devices": "Si possono usare quando conviene"
+        },
+        "data_description": {
+          "shiftable_devices": "Per esempio l'auto o la lavatrice."
+        }
+      },
+      "pv_planner": {
+        "title": "Studio fotovoltaico",
+        "description": "Valori di partenza della scheda. Puoi lasciare vuoto ogni campo: i prezzi arrivano dalle bollette, il resto da valori comuni.",
+        "sections": {
+          "electricity": {
+            "name": "Luce",
+            "data": {
+              "electricity_price": "Prezzo che paghi",
+              "export_price": "Prezzo che ricevi per la luce venduta",
+              "annual_consumption": "Consumo in un anno",
+              "ev_entity": "Energia usata dalla ricarica dell'auto elettrica",
+              "inverter_kw": "Potenza dell'inverter",
+              "export_limit_kw": "Limite di luce ceduta alla rete"
+            },
+            "data_description": {
+              "electricity_price": "Tutto compreso, anche le tasse, senza quote fisse.",
+              "annual_consumption": "Usato solo finché Home Assistant ha meno di due settimane di consumi misurati.",
+              "ev_entity": "Ti permette di provare a ricaricare l'auto in altre ore.",
+              "inverter_kw": "Tutti gli inverter insieme. Zero significa nessun limite.",
+              "export_limit_kw": "Alcuni gestori di rete ne fissano uno. Zero significa nessun limite."
+            }
+          },
+          "heating": {
+            "name": "Combustibile per scaldare",
+            "description": "Gas, gasolio, pellet o altro combustibile che una pompa di calore potrebbe sostituire.",
+            "data": {
+              "fuel_unit": "Unità",
+              "fuel_yearly": "Unità usate in un anno",
+              "fuel_price": "Prezzo di un'unità",
+              "fuel_kwh_per_unit": "Calore da un'unità",
+              "fuel_heating_share": "Parte usata per scaldare le stanze"
+            },
+            "data_description": {
+              "fuel_unit": "Per esempio m³, litri o kg.",
+              "fuel_kwh_per_unit": "Calore che arriva in casa, tolte le perdite della caldaia: circa 9,5 per un m³ di metano, 9 per un litro di gasolio, 4,3 per un kg di pellet.",
+              "fuel_heating_share": "Il resto è acqua calda e cucina, che lo studio lascia come sono."
+            }
+          },
+          "costs": {
+            "name": "Costi e detrazione",
+            "data": {
+              "cost_per_kwp": "Pannelli installati",
+              "cost_per_battery_kwh": "Batteria installata",
+              "cost_per_heat_pump_kw": "Pompa di calore installata",
+              "fixed_cost": "Costo fisso di inverter e lavori",
+              "tax_credit_percent": "Detrazione fiscale",
+              "tax_credit_years": "Anni in cui la detrazione viene pagata",
+              "discount_rate": "Tasso di sconto",
+              "horizon_years": "Anni da considerare"
+            },
+            "data_description": {
+              "fixed_cost": "Aggiunto una volta sola quando il piano ha pannelli nuovi o una batteria.",
+              "discount_rate": "Quanto valore perdono i soldi ogni anno. Zero conta tutti gli anni allo stesso modo."
+            }
+          },
+          "car": {
+            "name": "Nuova auto elettrica",
+            "data": {
+              "ev_kwh_per_100km": "Luce per 100 km",
+              "car_fuel_per_100km": "Carburante che paghi ora per 100 km"
+            },
+            "data_description": {
+              "car_fuel_per_100km": "Contato come risparmio quando prevedi un'auto elettrica."
+            }
+          },
+          "sun": {
+            "name": "Sole",
+            "description": "La produzione arriva da PVGIS, un servizio gratuito della Commissione europea. Riceve la tua posizione arrotondata a circa 1 km.",
+            "data": {
+              "manual_yields": "Le tue rese mensili"
+            },
+            "data_description": {
+              "manual_yields": "Dodici numeri, da gennaio a dicembre: kWh prodotti da 1 kWp rivolto all'equatore a 30°, prima delle perdite. Se li scrivi, PVGIS non viene contattato."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "pv_yields_invalid": "Scrivi dodici rese mensili tra 0 e 400, separate da spazi, o da punti e virgola se usi la virgola decimale."
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "none": "Nessuna",
+        "mistral": "Mistral (cloud)",
+        "google": "Google Gemini (cloud)",
+        "openai_compatible": "Server compatibile con OpenAI (tuo o in casa)",
+        "ai_task": "Entità AI Task di Home Assistant"
+      }
+    },
+    "billing_cycle": {
+      "options": {
+        "auto": "Come l'ultima bolletta",
+        "1": "Mese",
+        "2": "2 mesi",
+        "3": "3 mesi",
+        "4": "4 mesi",
+        "6": "6 mesi",
+        "12": "Anno"
+      }
+    },
+    "period": {
+      "fields": {
+        "days": {
+          "name": "Giorni"
+        },
+        "start": {
+          "name": "Dalle"
+        },
+        "end": {
+          "name": "Alle"
+        }
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Lunedì",
+        "tue": "Martedì",
+        "wed": "Mercoledì",
+        "thu": "Giovedì",
+        "fri": "Venerdì",
+        "sat": "Sabato",
+        "sun": "Domenica"
+      }
+    },
+    "month": {
+      "options": {
+        "1": "Gennaio",
+        "2": "Febbraio",
+        "3": "Marzo",
+        "4": "Aprile",
+        "5": "Maggio",
+        "6": "Giugno",
+        "7": "Luglio",
+        "8": "Agosto",
+        "9": "Settembre",
+        "10": "Ottobre",
+        "11": "Novembre",
+        "12": "Dicembre"
+      }
+    }
+  },
+  "services": {
+    "read_bill": {
+      "name": "Leggi bolletta",
+      "description": "Legge un PDF che è già sul server e salva la bolletta.",
+      "fields": {
+        "path": {
+          "name": "File",
+          "description": "Percorso completo del PDF."
+        },
+        "config_entry_id": {
+          "name": "Casa",
+          "description": "Serve solo con più di una casa."
+        },
+        "replace": {
+          "name": "Sostituisci",
+          "description": "Sostituisce la bolletta se è già salvata. Altrimenti l'azione si ferma con un errore."
+        }
+      }
+    },
+    "reread_bills": {
+      "name": "Rileggi tutte le bollette",
+      "description": "Manda di nuovo al modello il testo di tutti i PDF archiviati.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Casa",
+          "description": "Serve solo con più di una casa."
+        }
+      }
+    },
+    "update_forecast": {
+      "name": "Aggiorna previsione",
+      "description": "Legge adesso contatori e prezzi e ricalcola la previsione.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Casa",
+          "description": "Serve solo con più di una casa."
+        }
+      }
+    },
+    "delete_bill": {
+      "name": "Elimina bolletta",
+      "description": "Elimina una bolletta e il suo PDF.",
+      "fields": {
+        "bill_id": {
+          "name": "Bolletta",
+          "description": "Id della bolletta, come restituito dall'azione Leggi bolletta."
+        },
+        "config_entry_id": {
+          "name": "Casa",
+          "description": "Serve solo con più di una casa."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+read_bill:
+  fields:
+    path:
+      required: true
+      example: /media/bill.pdf
+      selector:
+        text:
+    replace:
+      default: false
+      selector:
+        boolean:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: energy_bills
+
+reread_bills:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: energy_bills
+
+update_forecast:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: energy_bills
+
+delete_bill:
+  fields:
+    bill_id:
+      required: true
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: energy_bills
